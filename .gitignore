@@ -1,0 +1,35 @@
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.venv/
+venv/
+*.egg-info/
+build/
+dist/
+
+# Local configuration and secrets
+.env
+.env.*
+!.env.example
+.streamlit/secrets.toml
+
+# IDE and OS
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+
+# Generated outputs and datasets
+data/
+artifacts/models/
+artifacts/scalers/
+artifacts/results/
+artifacts/thresholds/
+logs/
+*.log
+
+# Local notebooks
+.ipynb_checkpoints/
