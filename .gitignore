@@ -22,12 +22,8 @@ dist/
 .DS_Store
 Thumbs.db
 
-# Generated outputs and datasets
-data/
-artifacts/models/
-artifacts/scalers/
+# Generated outputs (demo datasets and pretrained artifacts are versioned)
 artifacts/results/
-artifacts/thresholds/
 logs/
 *.log
 
