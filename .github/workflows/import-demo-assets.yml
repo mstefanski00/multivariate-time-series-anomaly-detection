@@ -1,0 +1,43 @@
+name: Import SMD demo assets
+
+on:
+  push:
+    paths:
+      - '.github/workflows/import-demo-assets.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  import-assets:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out portfolio repository
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: true
+      - name: Download assets from original public repository
+        run: |
+          git clone --depth 1 --filter=blob:none --sparse https://github.com/mstefanski00/Stefanski-wykrywanie-anomalii.git /tmp/smd-original
+          git -C /tmp/smd-original sparse-checkout set data artifacts/models artifacts/scalers artifacts/thresholds
+          mkdir -p data artifacts/models artifacts/scalers artifacts/thresholds
+          cp -a /tmp/smd-original/data/. data/
+          cp -a /tmp/smd-original/artifacts/models/. artifacts/models/
+          cp -a /tmp/smd-original/artifacts/scalers/. artifacts/scalers/
+          cp -a /tmp/smd-original/artifacts/thresholds/. artifacts/thresholds/
+      - name: Verify asset counts
+        run: |
+          test "$(find data -maxdepth 1 -type f -name '*.csv' | wc -l)" -eq 22
+          test "$(find artifacts/models -maxdepth 1 -type f -name '*.pth' | wc -l)" -eq 22
+          test "$(find artifacts/scalers -maxdepth 1 -type f -name '*.pkl' | wc -l)" -eq 22
+          test "$(find artifacts/thresholds -maxdepth 1 -type f -name '*.json' | wc -l)" -eq 22
+      - name: Commit imported assets
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data artifacts/models artifacts/scalers artifacts/thresholds
+          if ! git diff --cached --quiet; then
+            git commit -m "data: import 22 SMD demo datasets and pretrained artifacts"
+            git push
+          fi
