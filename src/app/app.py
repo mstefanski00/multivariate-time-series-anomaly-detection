@@ -2,8 +2,8 @@ import streamlit as st
 import torch
 
 from src.config import load_config
-from src.inference.loader import list_machines, load_pretrained
-from src.inference.pipeline import run_inference
+from src.inference.loader import list_machines
+from src.app.cache import load_pretrained_cached, run_inference_cached
 from src.app.helpers import machine_display_name, model_display_name
 import src.app.views.overview as view_overview
 import src.app.views.attribution as view_attribution
@@ -76,7 +76,7 @@ with st.sidebar:
 
 with st.spinner(f"Ładowanie modelu dla: {machine_labels[selected_stem]}..."):
     try:
-        model, scaler, threshold, train_stats = load_pretrained(
+        model, scaler, threshold, train_stats = load_pretrained_cached(
             selected_stem, config
         )
     except FileNotFoundError as e:
@@ -115,11 +115,12 @@ if uploaded_test is None:
 
 with st.spinner("Ładowanie..."):
     try:
-        results, raw_test_data = run_inference(
+        results, raw_test_data = run_inference_cached(
+            stem=selected_stem,
             _model=model,
             _device=torch.device("cuda" if torch.cuda.is_available() else "cpu"),
             _scaler=scaler,
-            file_bytes_test=uploaded_test.read(),
+            file_bytes_test=uploaded_test.getvalue(),
             filename=uploaded_test.name,
             config=config,
             threshold=threshold,
