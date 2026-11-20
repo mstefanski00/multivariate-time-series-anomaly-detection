@@ -9,7 +9,9 @@ import numpy as np
 import polars as pl
 import torch
 
-from src.app.helpers import list_machines, load_config, load_pretrained, run_inference
+from src.config import load_config
+from src.inference.loader import list_machines, load_pretrained
+from src.inference.pipeline import run_inference
 from src.data.dataset import align_labels_to_windows, create_sliding_windows
 
 ROOT = Path(__file__).resolve().parents[1]

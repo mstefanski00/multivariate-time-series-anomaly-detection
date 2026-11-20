@@ -1,1 +1,1 @@
-"""Inference package (active pipeline will be extracted from src.app.helpers)."""
+"""Inference modules: asset loading, preprocessing, scoring and orchestration."""

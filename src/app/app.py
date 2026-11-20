@@ -1,14 +1,10 @@
 import streamlit as st
 import torch
 
-from src.app.helpers import (
-    load_config,
-    list_machines,
-    load_pretrained,
-    run_inference,
-    machine_display_name,
-    model_display_name,
-)
+from src.config import load_config
+from src.inference.loader import list_machines, load_pretrained
+from src.inference.pipeline import run_inference
+from src.app.helpers import machine_display_name, model_display_name
 import src.app.views.overview as view_overview
 import src.app.views.attribution as view_attribution
 import src.app.views.detail as view_detail

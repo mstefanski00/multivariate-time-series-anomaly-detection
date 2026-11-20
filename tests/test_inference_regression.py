@@ -14,7 +14,9 @@ import torch
 from torch import nn
 from torch.utils.data import DataLoader, TensorDataset
 
-from src.app.helpers import load_config, list_machines, load_pretrained, run_inference
+from src.config import load_config
+from src.inference.loader import list_machines, load_pretrained
+from src.inference.pipeline import run_inference
 from src.data.dataset import align_labels_to_windows, create_sliding_windows
 
 ROOT = Path(__file__).resolve().parents[1]
