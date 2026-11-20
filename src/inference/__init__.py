@@ -1,3 +1,1 @@
-from .detector import AnomalyDetector
-
-__all__ = ["AnomalyDetector"]
+"""Inference package (active pipeline will be extracted from src.app.helpers)."""
