@@ -2,6 +2,7 @@
 import io
 import json
 import unittest
+from unittest import mock
 from pathlib import Path
 
 import numpy as np
@@ -46,7 +47,7 @@ class TestDemoAssets(unittest.TestCase):
 
     def test_load_all_models_and_scalers(self):
         # These files are trusted artifacts maintained in this repository.
-        with unittest.mock.patch("torch.cuda.is_available", return_value=False):
+        with mock.patch("torch.cuda.is_available", return_value=False):
             for stem in self.stems:
                 with self.subTest(stem=stem):
                     model, scaler, threshold, _ = load_pretrained(stem, self.config)
@@ -62,7 +63,7 @@ class TestDemoAssets(unittest.TestCase):
         sample = pl.read_csv(csv_path, n_rows=180)
         buffer = io.BytesIO()
         buffer.write(sample.write_csv().encode("utf-8"))
-        with unittest.mock.patch("torch.cuda.is_available", return_value=False):
+        with mock.patch("torch.cuda.is_available", return_value=False):
             model, scaler, threshold, stats = load_pretrained(stem, self.config)
             results, raw = run_inference(
                 model, torch.device("cpu"), scaler, buffer.getvalue(),
