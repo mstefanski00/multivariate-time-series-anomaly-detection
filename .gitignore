@@ -23,9 +23,15 @@ dist/
 Thumbs.db
 
 # Generated outputs (demo datasets and pretrained artifacts are versioned)
+# Keep shipped artifacts/models/, artifacts/scalers/, and artifacts/thresholds/ tracked.
+# Never commit locally retrained models, scalers, thresholds, or reports.
+artifacts/artifacts_plain/
 artifacts/results/
 logs/
 *.log
 
 # Local notebooks
 .ipynb_checkpoints/
+
+# Local full-length training data (short demo data/*.csv remains versioned)
+data/raw/
