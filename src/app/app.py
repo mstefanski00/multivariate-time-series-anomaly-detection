@@ -23,7 +23,7 @@ available_machines = list_machines(config)
 
 
 with st.sidebar:
-    st.title("🔍 SMD Anomaly Analyzer")
+    st.title("🔍 SMD Server Monitor")
     st.caption("Check server activity and find sensors that may need attention.")
     st.divider()
 

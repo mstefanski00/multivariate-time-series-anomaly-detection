@@ -95,7 +95,7 @@ def render(results: dict, raw_data: dict) -> None:
 
     fig.add_trace(go.Bar(
         x=t_slice, y=contribution_slice,
-        name="Procentowy udział cechy w błędzie L1",
+        name="Sensor error contribution",
         marker_color=bar_colors,
         hovertemplate="Window=%{x}<br>Contribution=%{y:.1f}%<extra></extra>",
     ), row=2, col=1)

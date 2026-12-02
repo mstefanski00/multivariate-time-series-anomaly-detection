@@ -12,7 +12,7 @@ def render(results: dict) -> None:
 
     st.subheader("Server activity overview")
     st.caption(
-        "Check when unusual server activity occured. "
+        "Check when unusual server activity occurred. "
         "Spikes above the alert threshold may indicate a problem."
     )
 
@@ -67,7 +67,7 @@ def render(results: dict) -> None:
 
     with col_k:
         top_k_val = st.slider(
-            "Sensor used for scoring",
+            "Sensors used for scoring",
             min_value=1,
             max_value=38,
             value=st.session_state["top_k_param"],
