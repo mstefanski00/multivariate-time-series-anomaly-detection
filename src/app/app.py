@@ -11,7 +11,7 @@ import src.app.views.detail as view_detail
 
 
 st.set_page_config(
-    page_title="System detekcji anomalii w SMD",
+    page_title="SMD Server Monitor",
     page_icon="🔍",
     layout="wide",
     initial_sidebar_state="expanded",
@@ -24,15 +24,15 @@ available_machines = list_machines(config)
 
 with st.sidebar:
     st.title("🔍 SMD Anomaly Analyzer")
-    st.caption("System detekcji anomalii w wielowymiarowych szeregach czasowych dedykowany dla zbioru TSB-AD SMD")
+    st.caption("Check server activity and find sensors that may need attention.")
     st.divider()
 
-    st.markdown("### Wybór maszyny")
+    st.markdown("### Select server")
 
     if not available_machines:
         st.error(
-            "Brak wytrenowanych modeli. "
-            "Uruchom `python scripts/train_all.py`, aby wytrenować modele dla wszystkich maszyn."
+            "No trained models available. "
+            "Run `python scripts/train_all.py` to train models for all machines."
         )
         st.stop()
 
@@ -40,41 +40,40 @@ with st.sidebar:
     model_labels = {stem: model_display_name(stem) for stem in available_machines}
 
     selected_stem = st.selectbox(
-        "Serwer",
+        "Server",
         options=available_machines,
         format_func=lambda s: machine_labels[s],
         help=(
-            "Wybierz serwer do analizy. "
-            "Dla każdego serwera dostępny jest dedykowany model LSTM-AE-V9 "
-            "wytrenowany na danych reprezentujących jego normalne działanie."
+            "Select a server for inspection. "
+            "Make sure to upload a CSV file with data from the same server for analysis."
         ),
     )
 
     st.divider()
 
-    st.markdown("### Dane do analizy")
+    st.markdown("### Upload readings")
     uploaded_test = st.file_uploader(
-        "Wgraj plik CSV",
+        "Upload CSV file",
         type=["csv"],
         help=(
-            "Plik CSV z danymi do analizy (38 cech + opcjonalna kolumna etykiet). "
-            "Może to być dowolny fragment sygnału z wybranej maszyny."
+            "Upload monitoring data from the selected server. "
+            "The file should contain 38 sensor readings and an optional 'label' column per row."
         ),
     )
 
     st.divider()
 
-    st.markdown("**Hierarchia widoków**")
+    st.markdown("**What you can check**")
     st.markdown(
         """
-        1. 🌍 **Globalny** — wynik anomalii dla całego przebiegu sygnału
-        2. 🗺️ **Atrybucja** — mapa cieplna błędów dla wszystkich cech
-        3. 🔬 **Szczegółowy** — sygnał vs rekonstrukcja dla wybranej oraz procent udziału w błędzie
+        1. 📈 **Overview** — see when unusual activity occurred.
+        2. 🗺️ **Sensor heatmap** — find sensors showing the largest deviations.
+        3. 🔎 **Sensor details** — compare actual readings with reconstructed values.
         """
     )
 
 
-with st.spinner(f"Ładowanie modelu dla: {machine_labels[selected_stem]}..."):
+with st.spinner(f"Loading {machine_labels[selected_stem]}..."):
     try:
         model, scaler, threshold, train_stats = load_pretrained_cached(
             selected_stem, config
@@ -83,37 +82,37 @@ with st.spinner(f"Ładowanie modelu dla: {machine_labels[selected_stem]}..."):
         st.error(str(e))
         st.stop()
 
-st.sidebar.success(f"✅ Model załadowany: {model_labels[selected_stem]}")
+st.sidebar.success(f"✅ Model loaded: {model_labels[selected_stem]}")
 
 
 if uploaded_test is None:
     st.info(
-        "Wybierz maszynę i wgraj plik CSV z danymi do analizy w panelu bocznym."
+        "Select a server and upload a CSV file to begin."
     )
 
-    st.subheader(f"Załadowany model: {model_labels[selected_stem]}")
+    st.subheader(f"Loaded model: {model_labels[selected_stem]}")
     col1, col2, col3 = st.columns(3)
-    col1.metric("Serwer", machine_labels[selected_stem])
-    col2.metric("Próg detekcji", f"{threshold:.5f}",
+    col1.metric("Server", machine_labels[selected_stem])
+    col2.metric("Alert threshold", f"{threshold:.5f}",
                  help=(
-                     "Wartość progowa wyznaczona metodą Peak Over Threshold "
-                     "z dopasowaniem rozkładu GPD do skrajnych wartości "
-                     "treningowego wyniku anomalii."
+                     "An alert is triggered when the anomaly score "
+                     " exceeds this level. The threshold is calculated "
+                     "using historical server data."
                     ),
                 )
     if train_stats:
         col3.metric(
-            "Próg bazowy POT",
+            "Reference level",
             # f"{train_stats.get('mean', 0):.4f} ± {train_stats.get('std', 0):.4f}",
             f"{train_stats.get('base_threshold', 0)}",
             help=(
-                "Wartość bazowa wyznaczona jako wysoki percentyl treningowego wyniku anomalii. "
-                "Przekroczenia ponad ten poziom są wykorzystywane do dopasowania modelu ogona GPD."
+                "A reference level is calculated from historical data "
+                "and used to determine the alert threshold."
             ),
         )
     st.stop()
 
-with st.spinner("Ładowanie..."):
+with st.spinner("Loading..."):
     try:
         results, raw_test_data = run_inference_cached(
             stem=selected_stem,
@@ -128,14 +127,14 @@ with st.spinner("Ładowanie..."):
             top_k=st.session_state.get("top_k_param", 5),
         )
     except Exception as e:
-        st.error(f"Błąd podczas analizy pliku: {e}")
+        st.error(f"Could not analyze the file: {e}")
         st.stop()
 
 
 tab1, tab2, tab3 = st.tabs([
-    "🌍 Widok globalny",
-    "🗺️ Widok atrybucji",
-    "🔬 Widok szczegółowy",
+    "📈 Overview",
+    "🗺️ Sensor heatmap",
+    "🔎 Sensor details",
 ])
 
 with tab1:

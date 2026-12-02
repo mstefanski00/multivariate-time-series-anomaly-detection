@@ -1,4 +1,3 @@
-"""Regression smoke tests for the portfolio demo assets and active inference path."""
 import io
 import json
 import unittest

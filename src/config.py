@@ -1,4 +1,3 @@
-"""Application configuration shared by the backend and frontend."""
 from pathlib import Path
 
 import yaml

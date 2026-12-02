@@ -1,4 +1,3 @@
-"""Orchestrate preprocessing, model inference and frontend-ready results."""
 import torch
 from torch import nn
 from torch.utils.data import DataLoader, TensorDataset
@@ -18,7 +17,7 @@ def run_inference(
     train_stats: dict,
     top_k: int = 5,
 ):
-    raw_test, labels_raw, windows, window_labels = prepare_inference_data(
+    raw_test, labels_raw, windows, window_labels, has_ground_truth = prepare_inference_data(
         file_bytes_test, _scaler, config
     )
     test_loader = DataLoader(
@@ -38,6 +37,7 @@ def run_inference(
         "error_matrix": error_matrix,
         "reconstructed": reconstructed_unscaled,
         "labels": window_labels,
+        "has_ground_truth": has_ground_truth,
         "auto_threshold": threshold,
         "train_stats": train_stats,
         "window_size": config["data"]["window_size"],

@@ -6,21 +6,26 @@ def render(results: dict) -> None:
     error_matrix = results["error_matrix"]
     T, F = error_matrix.shape
 
-    st.subheader("🗺️ Widok atrybucji: Mapa błędów rekonstrukcji")
+    st.subheader("🗺️ Sensor map")
     st.caption(
-    "Mapa przedstawia wartości błędu rekonstrukcji L1 dla poszczególnych cech w kolejnych oknach czasowych. "
-    "Jaśniejsze obszary wskazują cechy, które w danym fragmencie najsilniej odbiegają od wzorca normalnego działania. "
-    "Użyj suwaka, aby ograniczyć analizowany zakres czasu."
+        "Find sensors showing unusual behavior. "
+        "Brighter areas indicate larger differences between "
+        "actual readings and the model's expected values. "
+        "Use the slider to focus on a specific time period."
     )
     
     time_range = st.slider(
-        "Zakres okien czasowych",
+        "Time window range",
         min_value=0,
         max_value=T-1,
         value=(0, min(T-1, 3000)),
         step=1,
         key="heatmap_range",
-        help="Ogranicz widoczny zakres osi czasu, aby ułatwić analizę i przyspieszyć renderowanie mapy."
+        help=(
+            "Select the time windows you want to inspect. "
+            "A smaller range makes it easier to spot "
+            "individual sensor deviations."
+        ),
     )
 
     t0, t1 = time_range
@@ -35,17 +40,17 @@ def render(results: dict) -> None:
         x=np.arange(t0, t1+1),
         y=feature_ids,
         colorscale="Inferno",
-        name="Błąd rekonstrukcji L1",
-        hovertemplate="Okno=%{x}<br>Cecha=%{y}<br>Błąd L1=%{z:.4f}<extra></extra>",
+        name="Sensor Deviation",
+        hovertemplate="Window=%{x}<br>Sensor=%{y}<br>Difference=%{z:.4f}<extra></extra>",
         showscale=True,
-        colorbar=dict(title="Błąd L1", thickness=15)
+        colorbar=dict(title="Difference", thickness=15)
     ))
 
     fig.update_layout(
         height=500,
         margin=dict(l=10, r=10, t=10, b=40),
-        xaxis_title="Indeks okna czasowego",
-        yaxis_title="ID Cechy",
+        xaxis_title="Time window index",
+        yaxis_title="Sensor ID",
         plot_bgcolor="rgba(0,0,0,0)",
         paper_bgcolor="rgba(0,0,0,0)",
         yaxis=dict(
@@ -70,7 +75,7 @@ def render(results: dict) -> None:
         try:
             clicked_feat_idx = int(clicked_feat_label.replace("F", "")) - 1
             st.session_state["selected_feature"] = clicked_feat_idx
-            st.toast(f"Wybrano cechę F{clicked_feat_idx:02d}! Przejdź teraz do zakładki 'Widok szczegółowy'.")
+            st.toast(f"Sensor F{clicked_feat_idx + 1:02d} selected! Navigate to the 'Sensor details' tab.")
             st.rerun()
         except ValueError:
             pass

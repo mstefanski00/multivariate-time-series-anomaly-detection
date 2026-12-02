@@ -1,4 +1,3 @@
-"""Streamlit startup smoke test without a browser or a local workstation."""
 import unittest
 from pathlib import Path
 

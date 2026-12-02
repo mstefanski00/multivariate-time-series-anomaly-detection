@@ -1,4 +1,3 @@
-"""Active inference scoring: per-feature L1, Top-K mean, rolling average."""
 import numpy as np
 import polars as pl
 import torch

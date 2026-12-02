@@ -1,8 +1,3 @@
-"""Regression guard for the original thesis inference semantics.
-
-This reference calculation is intentionally independent of the new inference modules.
-Keep it unchanged when refactoring so accidental changes to scoring are detected.
-"""
 import io
 import unittest
 from pathlib import Path

@@ -1,4 +1,3 @@
-"""Discover and load pretrained per-machine inference assets."""
 import json
 from pathlib import Path
 
